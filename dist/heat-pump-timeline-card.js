@@ -68,6 +68,20 @@ class HeatPumpTimelineCard extends HTMLElement {
       dhw_temp_offset: config.dhw_temp_offset || 0,
       dhw_setpoint_offset: config.dhw_setpoint_offset || 0,
       defrost_offset: config.defrost_offset || 0,
+      // Value offsets for all metrics
+      power_in_value_offset: config.power_in_value_offset || 0,
+      power_out_value_offset: config.power_out_value_offset || 0,
+      flow_temp_value_offset: config.flow_temp_value_offset || 0,
+      return_temp_value_offset: config.return_temp_value_offset || 0,
+      outside_temp_value_offset: config.outside_temp_value_offset || 0,
+      inside_temp_value_offset: config.inside_temp_value_offset || 0,
+      setpoint_value_offset: config.setpoint_value_offset || 0,
+      weather_curve_setpoint_value_offset: config.weather_curve_setpoint_value_offset || 0,
+      flow_setpoint_value_offset: config.flow_setpoint_value_offset || 0,
+      flow_rate_value_offset: config.flow_rate_value_offset || 0,
+      immersion_value_offset: config.immersion_value_offset || 0,
+      dhw_temp_value_offset: config.dhw_temp_value_offset || 0,
+      dhw_setpoint_value_offset: config.dhw_setpoint_value_offset || 0,
       // Required entities
       power_in_entity: config.power_in_entity,
       power_out_entity: config.power_out_entity,
@@ -167,21 +181,21 @@ class HeatPumpTimelineCard extends HTMLElement {
       const historyResults = await Promise.all(historyPromises);
 
       // Parse history into data structure with unit conversion
-      let power_in = this.parseHistory(historyResults[0], this._powerInFactor);
-      let power_out = this.parseHistory(historyResults[1], this._powerOutFactor);
-      let flow_temp = this.config.flow_temp_entity ? this.parseHistory(historyResults[entitiesToFetch.indexOf(this.config.flow_temp_entity)]) : [];
-      let return_temp = this.config.return_temp_entity ? this.parseHistory(historyResults[entitiesToFetch.indexOf(this.config.return_temp_entity)]) : [];
-      let outside_temp = this.config.outside_temp_entity ? this.parseHistory(historyResults[entitiesToFetch.indexOf(this.config.outside_temp_entity)]) : [];
-      let inside_temp = this.config.inside_temp_entity ? this.parseHistory(historyResults[entitiesToFetch.indexOf(this.config.inside_temp_entity)]) : [];
-      let setpoint = this.config.setpoint_entity ? this.parseHistory(historyResults[entitiesToFetch.indexOf(this.config.setpoint_entity)]) : [];
-      let weather_curve_setpoint = this.config.weather_curve_setpoint_entity ? this.parseHistory(historyResults[entitiesToFetch.indexOf(this.config.weather_curve_setpoint_entity)]) : [];
-      let flow_setpoint = this.config.flow_setpoint_entity ? this.parseHistory(historyResults[entitiesToFetch.indexOf(this.config.flow_setpoint_entity)]) : [];
-      let flow_rate = this.config.flow_rate_entity ? this.parseHistory(historyResults[entitiesToFetch.indexOf(this.config.flow_rate_entity)]) : [];
+      let power_in = this.parseHistory(historyResults[0], this._powerInFactor, this.config.power_in_value_offset);
+      let power_out = this.parseHistory(historyResults[1], this._powerOutFactor, this.config.power_out_value_offset);
+      let flow_temp = this.config.flow_temp_entity ? this.parseHistory(historyResults[entitiesToFetch.indexOf(this.config.flow_temp_entity)], 1, this.config.flow_temp_value_offset) : [];
+      let return_temp = this.config.return_temp_entity ? this.parseHistory(historyResults[entitiesToFetch.indexOf(this.config.return_temp_entity)], 1, this.config.return_temp_value_offset) : [];
+      let outside_temp = this.config.outside_temp_entity ? this.parseHistory(historyResults[entitiesToFetch.indexOf(this.config.outside_temp_entity)], 1, this.config.outside_temp_value_offset) : [];
+      let inside_temp = this.config.inside_temp_entity ? this.parseHistory(historyResults[entitiesToFetch.indexOf(this.config.inside_temp_entity)], 1, this.config.inside_temp_value_offset) : [];
+      let setpoint = this.config.setpoint_entity ? this.parseHistory(historyResults[entitiesToFetch.indexOf(this.config.setpoint_entity)], 1, this.config.setpoint_value_offset) : [];
+      let weather_curve_setpoint = this.config.weather_curve_setpoint_entity ? this.parseHistory(historyResults[entitiesToFetch.indexOf(this.config.weather_curve_setpoint_entity)], 1, this.config.weather_curve_setpoint_value_offset) : [];
+      let flow_setpoint = this.config.flow_setpoint_entity ? this.parseHistory(historyResults[entitiesToFetch.indexOf(this.config.flow_setpoint_entity)], 1, this.config.flow_setpoint_value_offset) : [];
+      let flow_rate = this.config.flow_rate_entity ? this.parseHistory(historyResults[entitiesToFetch.indexOf(this.config.flow_rate_entity)], 1, this.config.flow_rate_value_offset) : [];
       let mode = this.config.mode_entity ? this.parseModeHistory(historyResults[entitiesToFetch.indexOf(this.config.mode_entity)]) : [];
       let defrost = this.config.defrost_entity ? this.parseModeHistory(historyResults[entitiesToFetch.indexOf(this.config.defrost_entity)]) : [];
-      let immersion = this.config.immersion_entity ? this.parseHistory(historyResults[entitiesToFetch.indexOf(this.config.immersion_entity)], this._immersionFactor) : [];
-      let dhw_temp = this.config.dhw_temp_entity ? this.parseHistory(historyResults[entitiesToFetch.indexOf(this.config.dhw_temp_entity)]) : [];
-      let dhw_setpoint = this.config.dhw_setpoint_entity ? this.parseHistory(historyResults[entitiesToFetch.indexOf(this.config.dhw_setpoint_entity)]) : [];
+      let immersion = this.config.immersion_entity ? this.parseHistory(historyResults[entitiesToFetch.indexOf(this.config.immersion_entity)], this._immersionFactor, this.config.immersion_value_offset) : [];
+      let dhw_temp = this.config.dhw_temp_entity ? this.parseHistory(historyResults[entitiesToFetch.indexOf(this.config.dhw_temp_entity)], 1, this.config.dhw_temp_value_offset) : [];
+      let dhw_setpoint = this.config.dhw_setpoint_entity ? this.parseHistory(historyResults[entitiesToFetch.indexOf(this.config.dhw_setpoint_entity)], 1, this.config.dhw_setpoint_value_offset) : [];
 
       // Apply time offsets to all metrics if configured
       power_in = this.applyTimeOffset(power_in, this.config.power_in_offset);
@@ -265,7 +279,7 @@ class HeatPumpTimelineCard extends HTMLElement {
     return 1;
   }
 
-  parseHistory(historyData, conversionFactor = 1) {
+  parseHistory(historyData, conversionFactor = 1, valueOffset = 0) {
     if (!historyData || historyData.length === 0) return [];
 
     const entityHistory = historyData[0];
@@ -275,7 +289,7 @@ class HeatPumpTimelineCard extends HTMLElement {
     // This ensures we have data even if the value hasn't changed
     const dataPoints = entityHistory.map(state => ({
       time: new Date(state.last_updated || state.last_changed),
-      value: this.parseValue(state.state, conversionFactor),
+      value: this.parseValue(state.state, conversionFactor, valueOffset),
       state: state.state,
     })).filter(point => !isNaN(point.value) && point.value !== null);
 
@@ -315,10 +329,10 @@ class HeatPumpTimelineCard extends HTMLElement {
     return dataPoints;
   }
 
-  parseValue(value, conversionFactor = 1) {
+  parseValue(value, conversionFactor = 1, valueOffset = 0) {
     if (value === 'unknown' || value === 'unavailable') return null;
     const parsed = parseFloat(value);
-    return isNaN(parsed) ? null : parsed * conversionFactor;
+    return isNaN(parsed) ? null : (parsed * conversionFactor) + valueOffset;
   }
 
   extendToEndTime(dataPoints, endTime) {
@@ -1970,6 +1984,20 @@ class HeatPumpTimelineCard extends HTMLElement {
       immersion_offset: 0,
       dhw_temp_offset: 0,
       dhw_setpoint_offset: 0,
+      // Value offsets
+      power_in_value_offset: 0,
+      power_out_value_offset: 0,
+      flow_temp_value_offset: 0,
+      return_temp_value_offset: 0,
+      outside_temp_value_offset: 0,
+      inside_temp_value_offset: 0,
+      setpoint_value_offset: 0,
+      weather_curve_setpoint_value_offset: 0,
+      flow_setpoint_value_offset: 0,
+      flow_rate_value_offset: 0,
+      immersion_value_offset: 0,
+      dhw_temp_value_offset: 0,
+      dhw_setpoint_value_offset: 0,
     };
   }
 }

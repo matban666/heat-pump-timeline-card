@@ -44,9 +44,13 @@ A custom Lovelace card for Home Assistant that displays heat pump performance me
 wget https://raw.githubusercontent.com/matban666/heat-pump-timeline-card/main/dist/heat-pump-timeline-card.js -O /config/www/heat-pump-timeline-card.js
 ```
 
-### HACS Installation (Coming Soon)
+### HACS (custom repository)
 
-HACS installation will be available once the card is submitted to the HACS default repository.
+1. HACS → ⋮ → **Custom repositories**
+2. Repository: `https://github.com/matban666/heat-pump-timeline-card`, type **Dashboard**
+3. Install **Heat Pump Timeline Card**, then reload the browser
+
+HACS adds the dashboard resource for you. If you previously installed the card manually, remove the old `/local/heat-pump-timeline-card.js` resource (Settings → Dashboards → ⋮ → Resources) and the file in `/config/www/`.
 
 ## Configuration
 
@@ -196,6 +200,16 @@ power_out_offset: 0        # Keep power_out at its recorded time
 - Offsets are applied after data is retrieved from the history API
 - All calculations (COP, SCOP, Delta-T, etc.) use the offset-adjusted timestamps
 - Offsets work with the step-wise interpolation to maintain accurate visual representation
+
+## Value Offset Configuration
+
+Value offsets add a fixed amount to every reading of a metric, after any unit conversion. Use them to correct a sensor that reads consistently high or low, e.g. a return temperature probe that reads 0.6 °C under the flow probe at zero load.
+
+```yaml
+return_temp_value_offset: 0.6   # add 0.6 °C to every return temperature reading
+```
+
+Available for every metric: `power_in_value_offset`, `power_out_value_offset`, `flow_temp_value_offset`, `return_temp_value_offset`, `outside_temp_value_offset`, `inside_temp_value_offset`, `setpoint_value_offset`, `weather_curve_setpoint_value_offset`, `flow_setpoint_value_offset`, `flow_rate_value_offset`, `immersion_value_offset`, `dhw_temp_value_offset`, `dhw_setpoint_value_offset`. Default `0`. Power offsets are in watts (readings are converted to W first).
 
 ## Entity Requirements
 

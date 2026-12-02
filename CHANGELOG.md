@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-02
+
+### Added
+- Per-metric value offsets (`*_value_offset`) to correct sensors that read consistently high or low
+- HACS custom-repository installation instructions
+
+
 ### Added
 - Initial release of Heat Pump Timeline Card
 - Interactive timeline chart with power and temperature data
